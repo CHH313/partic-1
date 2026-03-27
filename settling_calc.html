@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no" />
+    <title>10μm 微粒沉降速度計算器</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/mountable@0.39.0/build/stlite.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@stlite/mountable@0.39.0/build/stlite.js"></script>
+    <script>
+      stlite.mount({
+        requirements: [], // 如果有額外套件如 pandas 才需加入
+        entrypoint: "app.py",
+        files: {
+          "app.py": `
+import streamlit as st
+
+st.set_page_config(page_title="沉降速度計算", layout="centered")
+
+st.title("🧪 微粒終端沉降速度計算")
+st.markdown("---")
+st.write("本工具使用 **Stokes' Law** 計算微米級顆粒在流體中的沉降速度。")
+
+# 側邊欄或主頁面輸入
+col1, col2 = st.columns(2)
+
+with col1:
+    d_mu = st.number_input("顆粒直徑 d (µm)", value=10.0, format="%.2f")
+    rho_p = st.number_input("顆粒密度 ρp (kg/m³)", value=1000.0)
+    g = st.number_input("重力加速度 g (m/s²)", value=9.81)
+
+with col2:
+    rho_f = st.number_input("流體密度 ρf (kg/m³)", value=1.2)
+    mu = st.number_input("動力黏度 μ (Pa·s)", value=0.000018, format="%.6f")
+
+# 計算邏輯
+d_m = d_mu * 1e-6
+v_t = (d_m**2 * (rho_p - rho_f) * g) / (18 * mu)
+
+st.markdown("---")
+st.subheader("計算結果")
+
+c1, c2 = st.columns(2)
+c1.metric("終端速度 (m/s)", f"{v_t:.6f}")
+c2.metric("終端速度 (cm/s)", f"{v_t*100:.4f}")
+
+# 物理意義提示
+if v_t < 0.01:
+    st.warning("⚠️ 速度非常緩慢，易受空氣對流（Brownian motion 或氣流）影響。")
+
+st.info("💡 公式：$v_t = \\\\frac{d^2 (\\\\rho_p - \\\\rho_f) g}{18 \\\\mu}$")
+`,
+        },
+      }, document.getElementById("root"));
+    </script>
+  </body>
+</html>
